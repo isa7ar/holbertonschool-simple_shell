@@ -1,0 +1,27 @@
+.TH HSH 1
+.SH NAME
+hsh \- simple UNIX command interpreter
+.SH SYNOPSIS
+.B ./hsh
+.SH DESCRIPTION
+A simple UNIX command interpreter written in C.
+It reads commands from standard input and executes them.
+.SH MODES
+.TP
+.B Interactive mode
+Displays a prompt and reads commands from the terminal.
+.TP
+.B Non-interactive mode
+Reads commands from standard input without a prompt.
+.SH EXAMPLES
+.nf
+./hsh
+echo "/bin/ls" | ./hsh
+.fi
+.SH SEE ALSO
+.BR sh (1),
+.BR fork (2),
+.BR execve (2),
+.BR waitpid (2)
+.SH AUTHORS
+See the AUTHORS file.
