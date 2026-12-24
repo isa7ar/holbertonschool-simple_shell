@@ -5,24 +5,46 @@
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <errno.h>
-
 #include "shell.h"
 
 /**
+ * parse_line - Split a line into arguments
+ * @line: Input line
+ *
+ * Return: Array of arguments or NULL on failure
+ */
+char **parse_line(char *line)
+{
+	char **args;
+	char *token;
+	size_t i = 0;
+
+	args = malloc((strlen(line) + 1) * sizeof(char *));
+	if (args == NULL)
+		return (NULL);
+
+	token = strtok(line, " \t\n");
+	while (token != NULL)
+	{
+		args[i++] = token;
+		token = strtok(NULL, " \t\n");
+	}
+	args[i] = NULL;
+
+	return (args);
+}
+
+/**
  * execute_command - Execute a command in a child process
- * @command: Command to execute
+ * @args: Command and arguments
  * @name: Name of the shell
  *
  * Return: Exit status of the command
  */
-int execute_command(char *command, char *name)
+int execute_command(char **args, char *name)
 {
 	pid_t pid;
-	char *args[2];
 	int status, error;
-
-	args[0] = command;
-	args[1] = NULL;
 
 	pid = fork();
 	if (pid == -1)
@@ -32,7 +54,7 @@ int execute_command(char *command, char *name)
 	}
 	if (pid == 0)
 	{
-		execve(command, args, environ);
+		execve(args[0], args, environ);
 		error = errno;
 		perror(name);
 		_exit(error == ENOENT ? 127 : 126);
@@ -62,32 +84,31 @@ int execute_command(char *command, char *name)
 int main(int argc, char **argv)
 {
 	char *line = NULL;
-	char *command;
+	char **args;
 	size_t len = 0;
-	ssize_t nread;
 	int interactive, status = 0;
 
 	(void)argc;
 	interactive = isatty(STDIN_FILENO);
-
 	while (1)
 	{
 		if (interactive)
 			write(STDOUT_FILENO, "#cisfun$ ", 9);
-
-		nread = getline(&line, &len, stdin);
-		if (nread == -1)
+		if (getline(&line, &len, stdin) == -1)
 		{
 			if (interactive)
 				write(STDOUT_FILENO, "\n", 1);
 			break;
 		}
-
-		command = strtok(line, " \t\n");
-		if (command == NULL)
-			continue;
-
-		status = execute_command(command, argv[0]);
+		args = parse_line(line);
+		if (args == NULL)
+		{
+			free(line);
+			return (1);
+		}
+		if (args[0] != NULL)
+			status = execute_command(args, argv[0]);
+		free(args);
 	}
 	free(line);
 	return (status);
