@@ -19,6 +19,20 @@ Non-interactive mode:
 
 echo "/bin/ls" | ./hsh
 
+## Features
+
+- Runs commands with their arguments, like `ls -l /tmp`.
+- Finds commands using the `PATH` environment variable.
+- Does not call `fork` when a command does not exist.
+- Prints errors in the same format as `sh`, for example `./hsh: 1: qwerty: not found`.
+
+## Built-ins
+
+| Command | Description |
+|---------|-------------|
+| `exit`  | Exits the shell with the status of the last command |
+| `env`   | Prints the current environment |
+
 ## Learning Objectives
 
 - Understand how a UNIX shell works.
